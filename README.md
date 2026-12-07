@@ -1,7 +1,8 @@
 # Trợ lý ảo CSKH – Bưu điện tỉnh Thái Nguyên
 
 > **Mô hình thử nghiệm phục vụ nghiên cứu khoa học (NCKH), không có mục đích thương mại.** Đây là prototype giao diện và quy trình; không đại diện cho hệ thống chính thức của Vietnam Post.
-[![Xem Trang Web](https://shields.io)](https://vercel.app)
+
+[![Vercel](https://shields.io)](https://ai-crm-nckh.vercel.app/)
 ## Giới thiệu
 
 Sản phẩm thử nghiệm thuộc đề tài NCKH sinh viên năm 2026: **“Ứng dụng Trí tuệ nhân tạo (AI) vào hoạt động quản trị quan hệ khách hàng (CRM) tại Bưu điện tỉnh Thái Nguyên – Vietnam Post”**. Prototype minh họa cách chatbot có thể hỗ trợ hỏi đáp, tiếp nhận phản ánh và bàn giao yêu cầu trong một quy trình CRM.
