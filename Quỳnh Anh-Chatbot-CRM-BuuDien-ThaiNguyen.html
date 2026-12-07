@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trợ lý ảo CSKH - Bưu điện tỉnh Thái Nguyên (Mô hình thử nghiệm)</title>
+<style>
+  :root{
+    --navy:#0b3566; --navy-2:#134b8a; --gold:#f5a300; --gold-soft:#fff4d6;
+    --bg:#eef2f7; --card:#ffffff; --ink:#1d2733; --muted:#64748b; --line:#dfe5ee;
+    --green:#15803d; --red:#c2410c; --radius:16px;
+    --shadow:0 10px 30px rgba(11,53,102,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+  button{font-family:inherit;cursor:pointer}
+
+  /* ---------- Thanh tiêu đề ---------- */
+  .topbar{background:linear-gradient(100deg,var(--navy) 0%,var(--navy-2) 70%);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--gold)}
+  .brand-icon{width:44px;height:44px;border-radius:12px;background:var(--gold);display:grid;place-items:center;flex-shrink:0}
+  .brand-icon svg{width:26px;height:26px}
+  .brand h1{font-size:17px;font-weight:700;letter-spacing:.2px}
+  .brand p{font-size:12.5px;opacity:.85}
+  .badge{margin-left:auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:5px 12px;border-radius:999px;font-size:12px;white-space:nowrap}
+
+  /* ---------- Bố cục ---------- */
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:20px;width:100%;max-width:1240px;margin:20px auto;padding:0 20px;flex:1;min-height:0}
+  main.panel{min-height:0}
+  .panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  aside.panel{display:flex;flex-direction:column;overflow-y:auto}
+  .side-sec{padding:18px 20px;border-bottom:1px solid var(--line)}
+  .side-sec:last-child{border-bottom:none}
+  .side-sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--navy-2);margin-bottom:10px;font-weight:700}
+  .side-sec p{font-size:13.5px;color:var(--muted)}
+  .topic{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#f6f8fb;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;font-size:13.5px;color:var(--ink);transition:.15s}
+  .topic:hover{border-color:var(--gold);background:var(--gold-soft)}
+  .topic .ic{width:28px;height:28px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{background:#f6f8fb;border-radius:10px;padding:10px 12px}
+  .stat b{display:block;font-size:20px;color:var(--navy)}
+  .stat span{font-size:11.5px;color:var(--muted)}
+  .stat.wide{grid-column:1/-1}
+  .bar{height:8px;background:#e5eaf1;border-radius:99px;margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffcb4d);transition:width .4s}
+  .side-btn{width:100%;padding:10px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:600;font-size:13.5px;margin-top:8px}
+  .side-btn:hover{background:var(--navy);color:#fff}
+  .note{font-size:12px;color:var(--muted);background:#f8fafc;border-left:3px solid var(--gold);padding:8px 10px;border-radius:6px}
+
+  /* ---------- Khung chat ---------- */
+  main.panel{display:flex;flex-direction:column}
+  .chat-head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--navy);display:grid;place-items:center;color:var(--gold);font-weight:800;font-size:14px;flex-shrink:0;position:relative}
+  .avatar::after{content:"";position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+  .chat-head h2{font-size:15.5px}
+  .chat-head small{color:var(--muted);font-size:12.5px}
+  .head-actions{margin-left:auto;display:flex;gap:8px}
+  .ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:13px;color:var(--ink)}
+  .ghost:hover{border-color:var(--navy);color:var(--navy)}
+  .ghost.human{border-color:var(--gold);background:var(--gold-soft);font-weight:600}
+
+  .messages{flex:1;overflow-y:auto;padding:22px 20px;background:linear-gradient(180deg,#fafbfd,#f3f6fa);scroll-behavior:smooth}
+  .row{display:flex;gap:10px;margin-bottom:14px;align-items:flex-end;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .row.user{flex-direction:row-reverse}
+  .row .avatar{width:32px;height:32px;font-size:11px}
+  .row .avatar::after{display:none}
+  .bubble{max-width:74%;padding:11px 15px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.03)}
+  .row.bot .bubble{border-bottom-left-radius:4px}
+  .row.user .bubble{background:var(--navy);color:#fff;border-color:var(--navy);border-bottom-right-radius:4px}
+  .bubble h4{font-size:14.5px;color:var(--navy);margin-bottom:6px}
+  .bubble ul,.bubble ol{padding-left:20px;margin:6px 0}
+  .bubble li{margin:3px 0}
+  .bubble .meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#e8eef7;color:var(--navy-2)}
+  .tag.warn{background:#fff1e6;color:var(--red)}
+  .tag.ok{background:#e7f6ec;color:var(--green)}
+  .rate button{border:none;background:none;font-size:14px;opacity:.55;padding:0 2px}
+  .rate button:hover,.rate button.on{opacity:1}
+  .alert{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:9px 12px;font-size:13.5px;margin-top:8px}
+  .ticket{background:#f6f8fb;border:1px dashed var(--navy-2);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13.5px}
+  .ticket table{width:100%;border-collapse:collapse}
+  .ticket td{padding:3px 0;vertical-align:top}
+  .ticket td:first-child{color:var(--muted);width:44%}
+  .track{margin-top:8px;border-left:2px solid var(--gold);padding-left:14px}
+  .track div{position:relative;margin-bottom:8px;font-size:13.5px}
+  .track div::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 0 0 1px var(--gold)}
+  .track small{color:var(--muted);display:block}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px 42px}
+  .chip{border:1px solid var(--navy-2);color:var(--navy-2);background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;transition:.15s}
+  .chip:hover{background:var(--navy-2);color:#fff}
+
+  .typing{display:inline-flex;gap:4px;padding:4px 2px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#9aa8bb;animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+
+  .composer{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--line);background:#fff}
+  .composer input{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;outline:none;font-family:inherit}
+  .composer input:focus{border-color:var(--navy-2);box-shadow:0 0 0 3px rgba(19,75,138,.12)}
+  .send{background:var(--gold);border:none;border-radius:12px;padding:0 20px;font-weight:700;color:var(--navy);font-size:14.5px}
+  .send:hover{filter:brightness(.95)}
+  .foot{font-size:11.5px;color:var(--muted);text-align:center;padding:0 16px 10px;background:#fff}
+
+  /* ---------- Hộp danh sách câu hỏi ---------- */
+  .modal{position:fixed;inset:0;background:rgba(10,25,45,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal.show{display:flex}
+  .modal-box{background:#fff;border-radius:var(--radius);max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:22px 24px;box-shadow:var(--shadow)}
+  .modal-box h3{color:var(--navy);margin-bottom:4px}
+  .modal-box .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+  .faq-group{margin-bottom:14px}
+  .faq-group h5{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#b77a00;margin-bottom:6px}
+  .faq-item{display:block;width:100%;text-align:left;border:none;background:#f6f8fb;border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:14px;color:var(--ink)}
+  .faq-item:hover{background:var(--gold-soft)}
+  .faq-item b{color:var(--navy);margin-right:6px}
+
+  /* ---------- Điện thoại ---------- */
+  .menu-btn{display:none;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px}
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;margin:0;padding:0;gap:0}
+    .brand p,.chat-head small{display:none}
+    .chat-head{padding:10px 14px}
+    .chat-head h2{font-size:14.5px}
+    .panel{border-radius:0}
+    aside.panel{position:fixed;top:0;left:0;bottom:0;width:86%;max-width:340px;z-index:40;transform:translateX(-105%);transition:transform .25s}
+    aside.panel.open{transform:none}
+    .menu-btn{display:block}
+    .badge{display:none}
+    .bubble{max-width:86%}
+    .chips{margin-left:0}
+    .head-actions .ghost:not(.human){display:none}
+    .topbar{padding:12px 14px}
+    .brand h1{font-size:15px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Mở menu">☰</button>
+  <div class="brand-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0b3566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+  </div>
+  <div class="brand">
+    <h1>Trợ lý ảo Chăm sóc khách hàng - Bưu điện tỉnh Thái Nguyên</h1>
+    <p>Mô hình ứng dụng AI trong quản trị quan hệ khách hàng (CRM)</p>
+  </div>
+  <span class="badge">Phiên bản thử nghiệm · 2026</span>
+</header>
+
+<div class="layout">
+  <!-- ===== Cột trái ===== -->
+  <aside class="panel" id="sidebar">
+    <div class="side-sec">
+      <h3>Giới thiệu</h3>
+      <p>Chatbot hỗ trợ khách hàng 24/7, trả lời <b>15 câu hỏi thường gặp</b> theo kho tri thức đã duyệt; tự động phân loại phản ánh và chuyển sang nhân viên khi cần.</p>
+    </div>
+    <div class="side-sec">
+      <h3>5 nhóm chức năng</h3>
+      <button class="topic" data-q="tra cứu"><span class="ic">🔍</span>Tra cứu</button>
+      <button class="topic" data-q="hướng dẫn"><span class="ic">📦</span>Hướng dẫn dịch vụ</button>
+      <button class="topic" data-q="tiếp nhận yêu cầu"><span class="ic">📝</span>Tiếp nhận yêu cầu</button>
+      <button class="topic" data-q="khiếu nại"><span class="ic">📣</span>Tiếp nhận phản ánh</button>
+      <button class="topic" data-q="chăm sóc"><span class="ic">🤝</span>Chăm sóc chủ động</button>
+      <button class="side-btn" id="openFaq">Xem danh sách 15 câu hỏi</button>
+    </div>
+    <div class="side-sec">
+      <h3>Chỉ số phiên làm việc</h3>
+      <div class="stats">
+        <div class="stat"><b id="sQ">0</b><span>Câu hỏi đã nhận</span></div>
+        <div class="stat"><b id="sAuto">0</b><span>Chatbot tự xử lý</span></div>
+        <div class="stat"><b id="sHuman">0</b><span>Chuyển nhân viên</span></div>
+        <div class="stat"><b id="sTicket">0</b><span>Phiếu phản ánh</span></div>
+        <div class="stat wide"><span>Tỷ lệ yêu cầu xử lý tự động</span><b id="sRate">0%</b>
+          <div class="bar"><i id="sBar"></i></div>
+          <span>Mục tiêu đề tài: 35% (2028) · 50% (2030)</span></div>
+      </div>
+      <button class="side-btn" id="exportBtn">Tải nhật ký hội thoại (.txt)</button>
+    </div>
+    <div class="side-sec">
+      <div class="note">Chatbot không tự quyết định bồi thường, miễn giảm và <b>không bao giờ hỏi mật khẩu, mã OTP</b>. Thông tin trong bản thử nghiệm mang tính tham khảo; khi triển khai chính thức, đơn vị cập nhật theo quy định hiện hành của Tổng công ty Bưu điện Việt Nam.</div>
+    </div>
+  </aside>
+
+  <!-- ===== Khung chat ===== -->
+  <main class="panel">
+    <div class="chat-head">
+      <div class="avatar">AI</div>
+      <div>
+        <h2>Trợ lý ảo Bưu điện Thái Nguyên</h2>
+        <small>Đang trực tuyến · Trả lời tự động 24/7</small>
+      </div>
+      <div class="head-actions">
+        <button class="ghost" id="resetBtn">↺ Làm mới</button>
+        <button class="ghost human" id="humanBtn">👤 Gặp nhân viên</button>
+      </div>
+    </div>
+    <div class="messages" id="messages"></div>
+    <form class="composer" id="composer" autocomplete="off">
+      <input id="input" placeholder="Nhập câu hỏi, ví dụ: Hàng nào bị cấm gửi?" maxlength="400">
+      <button class="send" type="submit">Gửi ➤</button>
+    </form>
+    <div class="foot">Bạn đang trao đổi với hệ thống AI. Có thể chuyển sang nhân viên bất cứ lúc nào.</div>
+  </main>
+</div>
+
+<!-- Danh sách câu hỏi -->
+<div class="modal" id="faqModal">
+  <div class="modal-box">
+    <h3>Kho tri thức - 15 câu hỏi thường gặp</h3>
+    <p class="sub">Bấm vào câu hỏi để gửi cho trợ lý ảo.</p>
+    <div id="faqList"></div>
+    <button class="side-btn" id="closeFaq">Đóng</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CẤU HÌNH ĐƠN VỊ - có thể sửa trực tiếp các thông tin dưới đây
+   ===================================================================== */
+const DON_VI = {
+  ten: "Bưu điện tỉnh Thái Nguyên",
+  diaChi: "Số 10 đường Cách Mạng Tháng Tám, phường Phan Đình Phùng, tỉnh Thái Nguyên",
+  hotline: "1900 54 54 81",
+  gioLamViec: "Thứ Hai - Thứ Bảy: 7h00 - 18h00; Chủ nhật: theo lịch trực của từng bưu cục",
+  camKetPhanHoi: "2 giờ làm việc"
+};
+
+/* =====================================================================
+   KHO TRI THỨC: 15 câu hỏi - câu trả lời chuẩn (theo Bảng 3.5 của đề tài)
+   ===================================================================== */
+const FAQ = [
+ { id:1, nhom:"Tra cứu", q:"Làm thế nào để tra cứu hành trình bưu gửi?",
+   kw:["tra cuu","hanh trinh","dang o dau","hang cua toi","den dau roi","theo doi","don hang","buu gui dang o dau","kiem tra don","dinh vi","van don","ma buu gui","tracking"],
+   a:`<h4>Tra cứu hành trình bưu gửi</h4>
+   Quý khách có thể tra cứu theo 3 cách:
+   <ol><li><b>Nhập mã bưu gửi ngay tại đây</b> (mã in trên biên nhận, ví dụ <i>EB123456789VN</i>).</li>
+   <li>Trên ứng dụng <b>My Vietnam Post</b> hoặc website của Bưu điện Việt Nam.</li>
+   <li>Gọi tổng đài <b>${DON_VI.hotline}</b> và cung cấp mã bưu gửi.</li></ol>
+   Nếu bưu gửi <b>bị tạm dừng</b> hoặc <b>không có thông tin hành trình</b>, trợ lý ảo sẽ chuyển yêu cầu sang nhân viên để kiểm tra.`,
+   chips:["Thời gian toàn trình bao lâu?","Gặp nhân viên"] },
+
+ { id:2, nhom:"Tra cứu", q:"Thời gian toàn trình dự kiến là bao lâu?",
+   kw:["bao lau","may ngay","thoi gian","toan trinh","khi nao nhan","bao gio den","bao gio toi","chuyen phat nhanh","giao trong"],
+   a:`<h4>Thời gian toàn trình (tham khảo)</h4>
+   <ul><li><b>Nội tỉnh Thái Nguyên:</b> thường 1 - 2 ngày làm việc.</li>
+   <li><b>Hà Nội và các tỉnh lân cận:</b> thường 1 - 3 ngày.</li>
+   <li><b>Liên tỉnh xa, vùng sâu, vùng xa:</b> thường 3 - 5 ngày.</li>
+   <li><b>Dịch vụ chuyển phát nhanh (EMS):</b> rút ngắn hơn, có thể phát trong ngày với một số tuyến.</li></ul>
+   Thời gian thực tế phụ thuộc dịch vụ lựa chọn, tuyến đường và thời điểm cao điểm (Tết, đợt khuyến mại thương mại điện tử). Thời gian cam kết chính xác được ghi trên biên nhận gửi hàng.`,
+   chips:["Cước phí gửi hàng","Tra cứu hành trình"] },
+
+ { id:3, nhom:"Tra cứu", q:"Cước phí gửi hàng được tính như thế nào?",
+   kw:["cuoc","phi","gia","bao nhieu tien","chi phi","bang gia","tinh cuoc","het bao nhieu"],
+   a:`<h4>Cách tính cước phí</h4>
+   Cước phí phụ thuộc vào 4 yếu tố chính:
+   <ol><li><b>Khối lượng</b> (hoặc khối lượng quy đổi theo kích thước với hàng cồng kềnh).</li>
+   <li><b>Khoảng cách</b>: nội tỉnh, liên tỉnh, vùng sâu vùng xa.</li>
+   <li><b>Loại dịch vụ</b>: bưu kiện thường, chuyển phát nhanh, hỏa tốc…</li>
+   <li><b>Dịch vụ cộng thêm</b>: thu hộ (COD), bảo hiểm hàng hóa, báo phát…</li></ol>
+   Quý khách có thể ước tính cước trên ứng dụng <b>My Vietnam Post</b> hoặc tại quầy giao dịch. <b>Khách hàng gửi thường xuyên</b> có thể ký hợp đồng để được áp dụng bảng giá theo sản lượng.`,
+   chips:["Ưu đãi cho shop online","Cách đóng gói hàng"] },
+
+ { id:4, nhom:"Tra cứu", q:"Địa chỉ và giờ làm việc của bưu cục?",
+   kw:["dia chi","o dau","gio lam viec","may gio","mo cua","dong cua","buu cuc","chu nhat","thu bay","gan nhat","lien he","hotline","so dien thoai"],
+   a:`<h4>Địa chỉ và giờ làm việc</h4>
+   <ul><li><b>Trụ sở:</b> ${DON_VI.ten} - ${DON_VI.diaChi}.</li>
+   <li><b>Giờ làm việc:</b> ${DON_VI.gioLamViec}.</li>
+   <li><b>Tổng đài chăm sóc khách hàng:</b> ${DON_VI.hotline}.</li></ul>
+   Để tìm <b>bưu cục gần nhất</b>, Quý khách vui lòng cho biết xã/phường đang ở, hoặc tra cứu mạng lưới bưu cục trên ứng dụng My Vietnam Post.`,
+   chips:["Hẹn thu gom tại nhà","Dịch vụ hành chính công"] },
+
+ { id:5, nhom:"Hướng dẫn", q:"Cách gửi hàng và đóng gói đúng quy cách?",
+   kw:["cach gui","gui hang","dong goi","gui do","gui buu kien","quy cach","boc","thung","hang de vo","gui nhu the nao","huong dan gui"],
+   a:`<h4>Hướng dẫn gửi hàng và đóng gói</h4>
+   <ol><li>Chuẩn bị <b>họ tên, số điện thoại, địa chỉ đầy đủ đến xã/phường</b> của người gửi và người nhận.</li>
+   <li>Đóng gói bằng <b>thùng carton cứng</b>, chèn lót kín khoảng trống; hàng dễ vỡ bọc xốp hơi và ghi “Hàng dễ vỡ”.</li>
+   <li>Chất lỏng phải đựng trong chai lọ kín, quấn màng và để trong túi nilon.</li>
+   <li>Nông sản, đặc sản (chè, rau quả…) cần đóng hộp thoáng, không để ẩm.</li>
+   <li>Mang đến bưu cục hoặc <b>hẹn bưu tá đến thu gom</b>; tạo đơn trước trên My Vietnam Post để giao dịch nhanh hơn.</li></ol>
+   Với hàng giá trị cao, nên mua thêm <b>dịch vụ bảo hiểm</b> và giữ lại biên nhận.`,
+   chips:["Hàng nào bị cấm gửi?","Hẹn thu gom tại nhà"] },
+
+ { id:6, nhom:"Hướng dẫn", q:"Những loại hàng nào bị cấm gửi?",
+   kw:["cam gui","khong duoc gui","hang cam","vat pham cam","gui duoc khong","co duoc gui","pin","chat chay","tien mat","vu khi","gui thuoc"],
+   a:`<h4>Một số vật phẩm, hàng hóa cấm gửi</h4>
+   <ul><li>Ma túy, chất kích thích thần kinh; vũ khí, đạn dược, công cụ hỗ trợ.</li>
+   <li>Chất nổ, chất dễ cháy, hóa chất độc hại, chất phóng xạ.</li>
+   <li>Tiền Việt Nam, ngoại tệ, kim khí quý, đá quý (trừ dịch vụ chuyên biệt được phép).</li>
+   <li>Văn hóa phẩm đồi trụy, phản động; hàng giả, hàng lậu.</li>
+   <li>Động vật sống, hàng dễ hư hỏng gây ô nhiễm (trừ trường hợp được phép theo quy định).</li></ul>
+   <div class="alert">⚠️ Một số mặt hàng như <b>pin lithium, nước hoa, thuốc chữa bệnh</b> chỉ được gửi với điều kiện riêng. Quý khách vui lòng hỏi giao dịch viên trước khi gửi. Danh mục đầy đủ theo Luật Bưu chính và quy định hiện hành.</div>`,
+   chips:["Cách đóng gói hàng","Gặp nhân viên"] },
+
+ { id:7, nhom:"Hướng dẫn", q:"Bưu điện có những dịch vụ tài chính và hành chính công nào?",
+   kw:["hanh chinh cong","tai chinh","chi tra","luong huu","bao hiem xa hoi","bhxh","tiet kiem","chuyen tien","nop thue","ho so","thu tuc","tra ket qua","can cuoc","ho chieu","bang lai","giay phep lai xe","dich vu khac"],
+   a:`<h4>Dịch vụ tài chính bưu chính và hành chính công</h4>
+   <ul><li><b>Tài chính bưu chính:</b> chuyển tiền, chi trả lương hưu và trợ cấp bảo hiểm xã hội, thu hộ - chi hộ, tiết kiệm bưu điện, bảo hiểm.</li>
+   <li><b>Hành chính công:</b> tiếp nhận hồ sơ và trả kết quả thủ tục hành chính qua bưu điện (đổi giấy phép lái xe, hồ sơ cư trú, hộ chiếu…), giúp người dân không phải đi lại nhiều lần.</li></ul>
+   Quý khách vui lòng mang theo <b>giấy tờ tùy thân bản gốc</b> khi giao dịch. Danh mục thủ tục cụ thể được niêm yết tại bưu cục.`,
+   chips:["Địa chỉ, giờ làm việc","Cảnh báo lừa đảo"] },
+
+ { id:8, nhom:"Tiếp nhận yêu cầu", q:"Tôi muốn hẹn bưu tá đến thu gom hàng tại nhà?",
+   kw:["thu gom","lay hang","den lay","tan noi","tai nha","hen","goi buu ta","pick up","pickup","lay tai"],
+   a:`<h4>Hẹn thu gom hàng tại nhà</h4>
+   Trợ lý ảo đã ghi nhận yêu cầu. Để hoàn tất, Quý khách vui lòng cung cấp:
+   <ol><li>Địa chỉ thu gom (đến xã/phường) và số điện thoại liên hệ.</li>
+   <li>Loại hàng, số kiện, khối lượng ước tính.</li>
+   <li>Khung giờ thuận tiện (sáng / chiều).</li></ol>
+   Bưu tá phụ trách tuyến sẽ gọi xác nhận trước khi đến. Quý khách cũng có thể tự tạo yêu cầu thu gom trên ứng dụng <b>My Vietnam Post</b>.`,
+   chips:["Cách đóng gói hàng","Cước phí gửi hàng"] },
+
+ { id:9, nhom:"Tiếp nhận yêu cầu", q:"Làm sao để đổi địa chỉ, số điện thoại người nhận hoặc yêu cầu phát lại?",
+   kw:["doi dia chi","sua dia chi","thay doi","doi so","sai dia chi","phat lai","giao lai","chuyen hoan","hoan hang","doi nguoi nhan","sua thong tin"],
+   a:`<h4>Đổi thông tin người nhận / yêu cầu phát lại</h4>
+   <ul><li>Quý khách cung cấp <b>mã bưu gửi</b> và thông tin mới (địa chỉ, số điện thoại, thời gian nhận mong muốn).</li>
+   <li>Yêu cầu được chuyển tới bưu cục phát để cập nhật; bưu tá sẽ liên hệ trước khi phát lại.</li>
+   <li>Việc thay đổi chỉ thực hiện được khi bưu gửi <b>chưa phát thành công</b> và <b>chưa chuyển hoàn</b>.</li></ul>
+   <div class="alert">Nếu bưu gửi có <b>tiền thu hộ (COD)</b> hoặc cần thay đổi thông tin nhạy cảm, yêu cầu sẽ được chuyển cho nhân viên xử lý để bảo đảm an toàn.</div>`,
+   chips:["Gặp nhân viên","Tra cứu hành trình"] },
+
+ { id:10, nhom:"Tiếp nhận yêu cầu", q:"Dịch vụ thu hộ (COD) và đối soát tiền như thế nào?",
+   kw:["thu ho","cod","doi soat","tien thu ho","nhan tien","tra tien","thanh toan","khi nao nhan duoc tien","chuyen khoan"],
+   a:`<h4>Dịch vụ thu hộ (COD)</h4>
+   <ul><li>Bưu tá thu tiền hàng của người nhận và Bưu điện chuyển lại cho người gửi theo <b>chu kỳ đối soát</b> đã thỏa thuận (theo ngày hoặc theo tuần).</li>
+   <li>Khách hàng theo dõi bảng đối soát trên <b>My Vietnam Post / My Vietnam Post Plus</b>.</li>
+   <li>Khách hàng gửi thường xuyên có thể đề nghị điều chỉnh chu kỳ đối soát phù hợp với sản lượng.</li></ul>
+   <div class="alert">Mọi yêu cầu <b>thay đổi số tiền thu hộ</b> hoặc phát hiện <b>chênh lệch tiền</b> sẽ được chuyển ngay cho nhân viên có thẩm quyền xử lý.</div>`,
+   chips:["Ưu đãi cho shop online","Gửi phản ánh"] },
+
+ { id:11, nhom:"Tiếp nhận phản ánh", q:"Tôi muốn gửi khiếu nại / phản ánh về dịch vụ?",
+   kw:["khieu nai","phan anh","gop y","cham tre","giao cham","tre hen","thai do","nhan vien","buu ta","khong hai long","phan nan","to cao"],
+   a:`<h4>Tiếp nhận phản ánh, khiếu nại</h4>
+   Trợ lý ảo sẽ ghi nhận phản ánh ban đầu, <b>tự động phân loại</b> và chuyển đúng bộ phận xử lý. Quý khách vui lòng chuẩn bị:
+   <ul><li>Mã bưu gửi (nếu có).</li><li>Nội dung phản ánh, thời gian xảy ra.</li><li>Hình ảnh, chứng từ liên quan (nếu có).</li></ul>
+   Thời gian giải quyết thực hiện theo quy định của Tổng công ty; đơn vị đặt mục tiêu rút ngắn thời gian xử lý bình quân xuống <b>24 giờ</b>.`,
+   chips:["Bắt đầu tạo phiếu phản ánh","Gặp nhân viên"] },
+
+ { id:12, nhom:"Tiếp nhận phản ánh", q:"Bưu gửi bị mất, hư hỏng thì được bồi thường thế nào?",
+   kw:["mat hang","that lac","hu hong","bi vo","bep","rach","boi thuong","den bu","thieu hang","mat do","hong hang","vo hang"],
+   a:`<h4>Bưu gửi bị mất, hư hỏng</h4>
+   <ol><li>Khi nhận hàng, Quý khách nên <b>kiểm tra bên ngoài</b>; nếu phát hiện rách, móp, ướt… hãy lập biên bản với bưu tá ngay.</li>
+   <li>Chụp ảnh tình trạng bưu gửi, giữ lại bao bì và biên nhận.</li>
+   <li>Gửi phản ánh kèm mã bưu gửi để bộ phận xác minh truy vết.</li></ol>
+   Mức bồi thường được xác định theo quy định của pháp luật về bưu chính và điều kiện của dịch vụ đã sử dụng (có hay không mua bảo hiểm).
+   <div class="alert">Theo quy định, <b>trợ lý ảo không tự quyết định bồi thường</b>. Yêu cầu của Quý khách sẽ được chuyển cho nhân viên có thẩm quyền.</div>`,
+   handover:true,
+   chips:["Bắt đầu tạo phiếu phản ánh"] },
+
+ { id:13, nhom:"Chăm sóc chủ động", q:"Vì sao tôi nhận được thông báo phát không thành công?",
+   kw:["phat khong thanh cong","khong giao duoc","khong lien lac","nho nhan","nhac nhan","thong bao","tin nhan","giao that bai","khong co nha","vang nha","luu kho"],
+   a:`<h4>Thông báo phát không thành công</h4>
+   Bưu tá đã đến phát nhưng chưa giao được, thường do: <b>không liên lạc được</b>, <b>người nhận vắng nhà</b> hoặc <b>địa chỉ chưa rõ</b>. Bưu gửi được lưu tại bưu cục phát trong thời hạn quy định.
+   <ul><li>Quý khách có thể <b>hẹn phát lại</b> vào thời gian thuận tiện, hoặc</li>
+   <li>Đến <b>nhận trực tiếp tại bưu cục</b> (mang theo giấy tờ tùy thân), hoặc</li>
+   <li>Đề nghị đổi địa chỉ, số điện thoại nhận.</li></ul>
+   Quá thời hạn lưu giữ, bưu gửi có thể được chuyển hoàn về người gửi.`,
+   chips:["Yêu cầu phát lại","Địa chỉ, giờ làm việc"] },
+
+ { id:14, nhom:"Chăm sóc chủ động", q:"Làm sao nhận biết cuộc gọi, tin nhắn lừa đảo mạo danh Bưu điện?",
+   kw:["lua dao","mao danh","gia mao","otp","mat khau","dau hieu","cuoc goi la","link la","duong link","bat chuyen tien","phat nguoi","bi lua","goi dien bao","nghi ngo"],
+   a:`<h4>Cảnh báo lừa đảo mạo danh Bưu điện</h4>
+   Bưu điện <b>KHÔNG BAO GIỜ</b>:
+   <ul><li>Yêu cầu cung cấp <b>mật khẩu, mã OTP</b>, số thẻ ngân hàng.</li>
+   <li>Yêu cầu chuyển tiền vào tài khoản cá nhân để “nhận bưu phẩm”, “nộp phạt”, “giải quyết hồ sơ”.</li>
+   <li>Gửi đường link lạ yêu cầu cài đặt ứng dụng hoặc đăng nhập.</li></ul>
+   <div class="alert">⚠️ Khi nghi ngờ, Quý khách hãy <b>dừng giao dịch</b> và gọi tổng đài chính thức <b>${DON_VI.hotline}</b> hoặc đến bưu cục gần nhất để xác minh. Nếu đã bị lừa, hãy báo ngay cho ngân hàng và cơ quan công an.</div>`,
+   chips:["Địa chỉ, giờ làm việc","Gặp nhân viên"] },
+
+ { id:15, nhom:"Chăm sóc chủ động", q:"Shop online, doanh nghiệp gửi hàng thường xuyên có ưu đãi gì?",
+   kw:["shop","ban hang online","ban online","doanh nghiep","cong ty","hop dong","uu dai","khuyen mai","giam gia","san luong","ho kinh doanh","thuong mai dien tu","nong san","chinh sach","khach hang than thiet"],
+   a:`<h4>Chính sách cho khách hàng gửi thường xuyên</h4>
+   <ul><li><b>Ký hợp đồng</b> để được áp dụng bảng giá theo sản lượng thực tế.</li>
+   <li>Có <b>nhân viên phụ trách riêng</b> cho khách hàng có giá trị cao; báo cáo định kỳ về sản lượng, tỷ lệ phát thành công, khiếu nại.</li>
+   <li>Tạo và quản lý đơn trên <b>My Vietnam Post Plus</b>; điều chỉnh chu kỳ đối soát thu hộ phù hợp.</li>
+   <li>Hộ bán <b>chè, nông sản, đặc sản địa phương</b> được tư vấn gói gửi định kỳ, ưu đãi theo mùa vụ.</li></ul>
+   Quý khách để lại số điện thoại, nhân viên kinh doanh sẽ liên hệ tư vấn chính sách phù hợp.`,
+   chips:["Thu hộ COD","Gặp nhân viên"] }
+];
+
+/* Chủ đề ở cột trái -> danh sách câu hỏi */
+const TOPIC_MAP = {
+  "tra cứu":"Tra cứu", "hướng dẫn":"Hướng dẫn", "tiếp nhận yêu cầu":"Tiếp nhận yêu cầu",
+  "khiếu nại":"Tiếp nhận phản ánh", "chăm sóc":"Chăm sóc chủ động"
+};
+
+/* Từ ngữ thể hiện bức xúc -> chuyển nhân viên ngay (Hoạt động 3, giải pháp 3.3.2) */
+const ANGRY = ["buc minh","buc xuc","qua te","te qua","lam an kieu gi","coi thuong","lua dao a","that vong","boc lot","vo trach nhiem","kem coi","chan qua","toi se kien","kien ra toa","toi se bao","dien tiet"];
+
+/* =====================================================================
+   XỬ LÝ NGÔN NGỮ: chuẩn hóa tiếng Việt, so khớp câu hỏi
+   ===================================================================== */
+function norm(s){
+  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d")
+          .replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+}
+const STOP = ["cua","toi","nao","the","nhu","duoc","nhung","lam","sao","co","gi","khong","bao"];
+function match(text){
+  const t = " " + norm(text) + " ";
+  let best = null, bestScore = 0;
+  for(const f of FAQ){
+    let score = 0;
+    for(const k of f.kw){ if(t.includes(" "+k+" ")) score += k.split(" ").length + 1; }
+    // cộng điểm nếu gần giống câu hỏi mẫu
+    const qWords = norm(f.q).split(" ").filter(w=>w.length>2 && !STOP.includes(w));
+    const hit = qWords.filter(w=>t.includes(" "+w+" ")).length;
+    score += hit * 0.5;
+    if(score > bestScore){ bestScore = score; best = f; }
+  }
+  return bestScore >= 2 ? best : null;
+}
+
+/* =====================================================================
+   TRẠNG THÁI PHIÊN
+   ===================================================================== */
+const S = { q:0, auto:0, human:0, ticket:0, miss:0, flow:null, log:[] };
+const $ = id => document.getElementById(id);
+const box = $("messages");
+
+function updateStats(){
+  $("sQ").textContent = S.q; $("sAuto").textContent = S.auto;
+  $("sHuman").textContent = S.human; $("sTicket").textContent = S.ticket;
+  const r = S.q ? Math.round(S.auto / S.q * 100) : 0;
+  $("sRate").textContent = r + "%"; $("sBar").style.width = r + "%";
+}
+function now(){ const d=new Date(); return d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}); }
+function plain(html){ const d=document.createElement("div"); d.innerHTML=html; return d.textContent.replace(/\s+/g," ").trim(); }
+
+function addUser(text){
+  const r = document.createElement("div"); r.className="row user";
+  const b = document.createElement("div"); b.className="bubble"; b.textContent=text;
+  r.appendChild(b); box.appendChild(r); scroll();
+  S.log.push(`[${now()}] Khách hàng: ${text}`);
+}
+function addBot(html, opt={}){
+  return new Promise(res=>{
+    const r = document.createElement("div"); r.className="row bot";
+    r.innerHTML = `<div class="avatar">AI</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>`;
+    box.appendChild(r); scroll();
+    setTimeout(()=>{
+      const tag = opt.tag ? `<span class="tag ${opt.tagCls||""}">${opt.tag}</span>` : "";
+      const rate = opt.rate ? `<span class="rate">Hữu ích? <button title="Có">👍</button><button title="Chưa">👎</button></span>` : "";
+      r.querySelector(".bubble").innerHTML = html + `<div class="meta">${tag}<span>${now()}</span>${rate}</div>`;
+      r.querySelectorAll(".rate button").forEach(bt=>bt.onclick=()=>{
+        r.querySelectorAll(".rate button").forEach(x=>x.classList.remove("on")); bt.classList.add("on");
+        S.log.push(`[${now()}] Đánh giá câu trả lời: ${bt.title}`);
+      });
+      S.log.push(`[${now()}] Trợ lý ảo: ${plain(html)}`);
+      if(opt.chips) addChips(opt.chips);
+      scroll(); res();
+    }, opt.delay ?? 550);
+  });
+}
+function addChips(list){
+  const c = document.createElement("div"); c.className="chips";
+  list.forEach(t=>{ const b=document.createElement("button"); b.className="chip"; b.textContent=t; b.onclick=()=>send(t); c.appendChild(b); });
+  box.appendChild(c); scroll();
+}
+function scroll(){ box.scrollTop = box.scrollHeight; }
+
+/* =====================================================================
+   CHUYỂN NHÂN VIÊN (bàn giao kèm nội dung hội thoại)
+   ===================================================================== */
+function ticketId(prefix){ return prefix + "-" + new Date().toISOString().slice(2,10).replace(/-/g,"") + "-" + Math.floor(1000+Math.random()*9000); }
+async function handover(reason){
+  S.human++; S.miss = 0; updateStats();
+  const id = ticketId("YC");
+  await addBot(`<h4>Đã chuyển yêu cầu sang nhân viên</h4>
+    Lý do chuyển: <b>${reason}</b>.
+    <div class="ticket"><table>
+      <tr><td>Mã yêu cầu</td><td><b>${id}</b></td></tr>
+      <tr><td>Bộ phận tiếp nhận</td><td>Nhóm trực CSKH - Trung tâm Kinh doanh</td></tr>
+      <tr><td>Cam kết phản hồi</td><td>Trong ${DON_VI.camKetPhanHoi}</td></tr>
+      <tr><td>Nội dung kèm theo</td><td>Toàn bộ hội thoại (${S.log.length} dòng) - Quý khách không cần trình bày lại</td></tr>
+    </table></div>
+    Nếu cần gấp, Quý khách vui lòng gọi <b>${DON_VI.hotline}</b>.`, {tag:"Chuyển nhân viên", tagCls:"warn"});
+}
+
+/* =====================================================================
+   LUỒNG TẠO PHIẾU PHẢN ÁNH: AI tự phân loại 5 nhóm + mức ưu tiên
+   ===================================================================== */
+const GROUPS = [
+  {name:"Chậm, trễ chuyển phát", kw:["cham","tre","lau","chua nhan","chua den","qua han","may ngay"], unit:"Trung tâm Vận hành"},
+  {name:"Mất, hư hỏng bưu gửi", kw:["mat","hong","vo","bep","rach","uot","thieu","that lac"], unit:"Trung tâm Vận hành"},
+  {name:"Thái độ phục vụ", kw:["thai do","hach","to tieng","khong lich su","quat","cau gat","buu ta","giao dich vien","nhan vien"], unit:"Trung tâm Kinh doanh"},
+  {name:"Tài chính, chi trả", kw:["tien","cod","thu ho","doi soat","chenh lech","luong huu","chi tra","thua","thieu tien"], unit:"Trung tâm Kinh doanh"},
+  {name:"Khác", kw:[], unit:"Trung tâm Kinh doanh"}
+];
+function classify(text){
+  const t = " "+norm(text)+" "; let g = GROUPS[4], best = 0;
+  for(const x of GROUPS){ const s = x.kw.filter(k=>t.includes(" "+k+" ")).length; if(s>best){best=s; g=x;} }
+  const urgent = /(gap|khan|hom nay|ngay lap tuc|mat|hong|tien|buc)/.test(t);
+  const prio = (g.name.startsWith("Mất")||g.name.startsWith("Tài chính")||urgent) ? "Cao" : ((g.name.startsWith("Chậm")||g.name.startsWith("Thái độ")) ? "Trung bình" : "Thường");
+  return {g, prio};
+}
+async function startComplaint(){
+  S.flow = {step:1, data:{}};
+  await addBot(`<h4>Tạo phiếu phản ánh</h4>Bước 1/2: Quý khách vui lòng nhập <b>mã bưu gửi</b> (nếu không có, gõ <i>“không có”</i>).`, {tag:"Tiếp nhận phản ánh"});
+}
+async function continueComplaint(text){
+  const f = S.flow;
+  if(f.step===1){
+    f.data.code = text; f.step = 2;
+    await addBot(`Bước 2/2: Quý khách vui lòng mô tả <b>nội dung phản ánh</b> (sự việc, thời gian, địa điểm…).`);
+    return;
+  }
+  if(f.step===2){
+    f.data.content = text; S.flow = null;
+    const {g, prio} = classify(text);
+    S.ticket++; updateStats();
+    const id = ticketId("PA");
+    const needHuman = g.name.startsWith("Mất") || g.name.startsWith("Tài chính");
+    await addBot(`<h4>Đã ghi nhận phản ánh</h4>
+      <div class="ticket"><table>
+        <tr><td>Mã phiếu</td><td><b>${id}</b></td></tr>
+        <tr><td>Mã bưu gửi</td><td>${escapeHtml(f.data.code)}</td></tr>
+        <tr><td>Phân loại (AI)</td><td><b>${g.name}</b></td></tr>
+        <tr><td>Mức ưu tiên</td><td>${prio}</td></tr>
+        <tr><td>Chuyển tới</td><td>${g.unit}</td></tr>
+        <tr><td>Thời hạn phản hồi</td><td>${prio==="Cao" ? "Trong 24 giờ" : "Theo quy định của Tổng công ty"}</td></tr>
+      </table></div>
+      ${needHuman ? "Nội dung thuộc nhóm cần <b>nhân viên có thẩm quyền</b> xác minh; nhân viên sẽ liên hệ Quý khách." : "Bộ phận xử lý sẽ thông báo kết quả qua số điện thoại/Zalo của Quý khách."}
+      Sau khi giải quyết, Quý khách sẽ nhận một câu hỏi ngắn về mức độ hài lòng.`, {tag:"Phiếu phản ánh", tagCls:"ok", chips:["Tra cứu hành trình","Câu hỏi khác"]});
+    if(needHuman){ S.human++; updateStats(); }
+  }
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* =====================================================================
+   TRA CỨU MÃ BƯU GỬI (dữ liệu minh họa)
+   ===================================================================== */
+const CODE_RE = /\b([A-Z]{2}\d{9}[A-Z]{2})\b/i;
+async function trackDemo(code){
+  code = code.toUpperCase();
+  const d = new Date(); const fmt = (h)=>{ const x=new Date(d.getTime()-h*3600e3); return x.toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}); };
+  await addBot(`<h4>Hành trình bưu gửi ${code}</h4>
+    <div class="track">
+      <div>Đang phát hàng - Bưu cục phát Thái Nguyên<small>${fmt(1)}</small></div>
+      <div>Đến bưu cục phát<small>${fmt(9)}</small></div>
+      <div>Đi khỏi Trung tâm khai thác<small>${fmt(20)}</small></div>
+      <div>Đã nhận gửi tại bưu cục<small>${fmt(30)}</small></div>
+    </div>
+    <span class="tag warn">Dữ liệu minh họa</span> Khi triển khai chính thức, thông tin được lấy trực tiếp từ hệ thống dùng chung của Tổng công ty.`,
+    {tag:"Tra cứu", rate:true, chips:["Đổi địa chỉ / phát lại","Gửi phản ánh"]});
+}
+
+/* =====================================================================
+   BỘ ĐIỀU PHỐI CHÍNH
+   ===================================================================== */
+async function send(text){
+  text = (text||"").trim(); if(!text) return;
+  addUser(text);
+  const t = norm(text);
+
+  // Đang trong luồng tạo phiếu
+  if(S.flow){ await continueComplaint(text); return; }
+
+  S.q++; updateStats();
+
+  // 1. Phát hiện bức xúc -> chuyển nhân viên
+  if(ANGRY.some(k=>t.includes(norm(k)))){
+    await addBot(`Trợ lý ảo rất tiếc về trải nghiệm chưa tốt của Quý khách. Để được hỗ trợ tốt nhất, yêu cầu sẽ được chuyển ngay cho nhân viên.`);
+    await handover("Phát hiện khách hàng bức xúc"); return;
+  }
+  // 2. Lệnh đặc biệt
+  if(/gap nhan vien|nhan vien that|nguoi that|tu van vien|noi chuyen voi nguoi/.test(t)){ await handover("Khách hàng yêu cầu gặp nhân viên"); return; }
+  if(/bat dau tao phieu|tao phieu|gui phan anh/.test(t)){ S.auto++; updateStats(); await startComplaint(); return; }
+  if(/^(xin chao|chao|hello|hi|alo)\b/.test(t) && t.split(" ").length<=4){ S.auto++; updateStats(); await addBot(`Xin chào Quý khách! Trợ lý ảo có thể giúp gì ạ?`, {chips:["Tra cứu hành trình","Cước phí gửi hàng","Hàng nào bị cấm gửi?","Gửi phản ánh"]}); return; }
+  if(/cam on|thank/.test(t)){ S.auto++; updateStats(); await addBot(`Cảm ơn Quý khách đã sử dụng dịch vụ của ${DON_VI.ten}. Chúc Quý khách một ngày tốt lành!`); return; }
+  if(/cau hoi khac|danh sach cau hoi/.test(t)){ S.auto++; updateStats(); openFaq(); await addBot(`Danh sách 15 câu hỏi thường gặp đã được mở. Quý khách chọn câu hỏi cần giải đáp nhé.`); return; }
+
+  // 3. Mã bưu gửi
+  const m = text.match(CODE_RE);
+  if(m){ S.auto++; S.miss=0; updateStats(); await trackDemo(m[1]); return; }
+
+  // 4. Chủ đề từ cột trái
+  const topic = Object.keys(TOPIC_MAP).find(k=>norm(k)===t);
+  if(topic){
+    S.auto++; updateStats();
+    const list = FAQ.filter(f=>f.nhom===TOPIC_MAP[topic]);
+    await addBot(`<h4>Nhóm “${TOPIC_MAP[topic]}”</h4>Quý khách chọn một câu hỏi dưới đây:`, {chips:list.map(f=>f.q)});
+    return;
+  }
+
+  // 5. So khớp kho tri thức
+  const f = match(text);
+  if(f){
+    S.auto++; S.miss=0; updateStats();
+    await addBot(f.a, {tag:f.nhom, rate:true, chips:f.chips});
+    if(f.handover){ await handover("Nội dung liên quan đến bồi thường - cần nhân viên có thẩm quyền"); S.auto--; updateStats(); }
+    return;
+  }
+
+  // 6. Không hiểu: lần 1 gợi ý, lần 2 chuyển nhân viên
+  S.miss++;
+  if(S.miss >= 2){
+    await addBot(`Xin lỗi, trợ lý ảo chưa hiểu đúng yêu cầu của Quý khách (2 lần liên tiếp).`);
+    await handover("Câu hỏi nằm ngoài kho tri thức đã duyệt");
+  } else {
+    await addBot(`Xin lỗi, trợ lý ảo chưa hiểu rõ câu hỏi. Quý khách có thể diễn đạt lại hoặc chọn một chủ đề dưới đây:`,
+      {chips:["Tra cứu hành trình","Cước phí gửi hàng","Hàng nào bị cấm gửi?","Gửi phản ánh","Gặp nhân viên"]});
+  }
+}
+
+/* =====================================================================
+   GIAO DIỆN
+   ===================================================================== */
+async function welcome(){
+  box.innerHTML=""; S.log.push(`=== Phiên mới: ${new Date().toLocaleString("vi-VN")} ===`);
+  await addBot(`<h4>Xin chào Quý khách! 👋</h4>
+    Tôi là <b>Trợ lý ảo</b> của ${DON_VI.ten}. Quý khách đang trao đổi với <b>hệ thống AI</b> và có thể chuyển sang nhân viên bất cứ lúc nào.<br>
+    Tôi có thể hỗ trợ: tra cứu bưu gửi, cước phí, hướng dẫn gửi hàng, tiếp nhận yêu cầu và phản ánh.`, {delay:300});
+  await addBot(`🔒 Lưu ý: Bưu điện <b>không bao giờ</b> yêu cầu Quý khách cung cấp mật khẩu hay mã OTP.`,
+    {delay:400, chips:["Tra cứu hành trình","Thời gian toàn trình bao lâu?","Hàng nào bị cấm gửi?","Hẹn thu gom tại nhà","Gửi phản ánh"]});
+}
+
+function buildFaqList(){
+  const groups = [...new Set(FAQ.map(f=>f.nhom))];
+  $("faqList").innerHTML = groups.map(g=>`<div class="faq-group"><h5>${g}</h5>${
+    FAQ.filter(f=>f.nhom===g).map(f=>`<button class="faq-item" data-id="${f.id}"><b>${f.id}.</b>${f.q}</button>`).join("")}</div>`).join("");
+  $("faqList").querySelectorAll(".faq-item").forEach(b=>b.onclick=()=>{ closeFaq(); send(FAQ.find(f=>f.id==b.dataset.id).q); });
+}
+function openFaq(){ $("faqModal").classList.add("show"); }
+function closeFaq(){ $("faqModal").classList.remove("show"); }
+
+$("composer").onsubmit = e=>{ e.preventDefault(); const v=$("input").value; $("input").value=""; send(v); };
+$("humanBtn").onclick = ()=>send("Gặp nhân viên");
+$("resetBtn").onclick = ()=>{ Object.assign(S,{q:0,auto:0,human:0,ticket:0,miss:0,flow:null,log:[]}); updateStats(); welcome(); };
+$("openFaq").onclick = ()=>{ openFaq(); $("sidebar").classList.remove("open"); };
+$("closeFaq").onclick = closeFaq;
+$("faqModal").onclick = e=>{ if(e.target.id==="faqModal") closeFaq(); };
+$("menuBtn").onclick = ()=>$("sidebar").classList.toggle("open");
+document.querySelectorAll(".topic").forEach(b=>b.onclick=()=>{ $("sidebar").classList.remove("open"); send(b.dataset.q); });
+$("exportBtn").onclick = ()=>{
+  const head = `NHẬT KÝ HỘI THOẠI - TRỢ LÝ ẢO ${DON_VI.ten.toUpperCase()}\nSố câu hỏi: ${S.q} | Tự xử lý: ${S.auto} | Chuyển nhân viên: ${S.human} | Phiếu phản ánh: ${S.ticket}\n\n`;
+  const blob = new Blob(["﻿"+head+S.log.join("\n")],{type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "nhat-ky-chatbot-" + new Date().toISOString().slice(0,10) + ".txt"; a.click();
+};
+
+buildFaqList(); updateStats(); welcome();
+</script>
+</body>
+</html>
