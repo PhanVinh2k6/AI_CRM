@@ -3,219 +3,115 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Trợ lý ảo CSKH - Bưu điện tỉnh Thái Nguyên (Mô hình thử nghiệm)</title>
+<title>Trợ lý CSKH · Bưu điện Thái Nguyên | Prototype NCKH</title>
 <style>
-  :root{
-    --navy:#0b3566; --navy-2:#134b8a; --gold:#f5a300; --gold-soft:#fff4d6;
-    --bg:#eef2f7; --card:#ffffff; --ink:#1d2733; --muted:#64748b; --line:#dfe5ee;
-    --green:#15803d; --red:#c2410c; --radius:16px;
-    --shadow:0 10px 30px rgba(11,53,102,.10);
-  }
+  :root{--red:#c91e32;--red-dark:#a91528;--red-soft:#fff0f1;--gold:#f3bd3e;--ink:#18212d;--muted:#687584;--line:#e4e8ed;--canvas:#f3f5f7;--card:#fff;--green:#13804a;--amber:#a85a08;--radius:16px;--shadow:0 8px 26px rgba(24,33,45,.055);--focus:0 0 0 3px rgba(201,30,50,.17)}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{display:flex;flex-direction:column;height:100vh;height:100dvh}
-  body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
-  button{font-family:inherit;cursor:pointer}
-
-  /* ---------- Thanh tiêu đề ---------- */
-  .topbar{background:linear-gradient(100deg,var(--navy) 0%,var(--navy-2) 70%);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--gold)}
-  .brand-icon{width:44px;height:44px;border-radius:12px;background:var(--gold);display:grid;place-items:center;flex-shrink:0}
-  .brand-icon svg{width:26px;height:26px}
-  .brand h1{font-size:17px;font-weight:700;letter-spacing:.2px}
-  .brand p{font-size:12.5px;opacity:.85}
-  .badge{margin-left:auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:5px 12px;border-radius:999px;font-size:12px;white-space:nowrap}
-
-  /* ---------- Bố cục ---------- */
-  .layout{display:grid;grid-template-columns:320px 1fr;gap:20px;width:100%;max-width:1240px;margin:20px auto;padding:0 20px;flex:1;min-height:0}
-  main.panel{min-height:0}
-  .panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-  aside.panel{display:flex;flex-direction:column;overflow-y:auto}
-  .side-sec{padding:18px 20px;border-bottom:1px solid var(--line)}
-  .side-sec:last-child{border-bottom:none}
-  .side-sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--navy-2);margin-bottom:10px;font-weight:700}
-  .side-sec p{font-size:13.5px;color:var(--muted)}
-  .topic{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#f6f8fb;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;font-size:13.5px;color:var(--ink);transition:.15s}
-  .topic:hover{border-color:var(--gold);background:var(--gold-soft)}
-  .topic .ic{width:28px;height:28px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:14px;flex-shrink:0}
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .stat{background:#f6f8fb;border-radius:10px;padding:10px 12px}
-  .stat b{display:block;font-size:20px;color:var(--navy)}
-  .stat span{font-size:11.5px;color:var(--muted)}
-  .stat.wide{grid-column:1/-1}
-  .bar{height:8px;background:#e5eaf1;border-radius:99px;margin-top:6px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffcb4d);transition:width .4s}
-  .side-btn{width:100%;padding:10px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:600;font-size:13.5px;margin-top:8px}
-  .side-btn:hover{background:var(--navy);color:#fff}
-  .note{font-size:12px;color:var(--muted);background:#f8fafc;border-left:3px solid var(--gold);padding:8px 10px;border-radius:6px}
-
-  /* ---------- Khung chat ---------- */
-  main.panel{display:flex;flex-direction:column}
-  .chat-head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
-  .avatar{width:40px;height:40px;border-radius:50%;background:var(--navy);display:grid;place-items:center;color:var(--gold);font-weight:800;font-size:14px;flex-shrink:0;position:relative}
-  .avatar::after{content:"";position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
-  .chat-head h2{font-size:15.5px}
-  .chat-head small{color:var(--muted);font-size:12.5px}
-  .head-actions{margin-left:auto;display:flex;gap:8px}
-  .ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:13px;color:var(--ink)}
-  .ghost:hover{border-color:var(--navy);color:var(--navy)}
-  .ghost.human{border-color:var(--gold);background:var(--gold-soft);font-weight:600}
-
-  .messages{flex:1;overflow-y:auto;padding:22px 20px;background:linear-gradient(180deg,#fafbfd,#f3f6fa);scroll-behavior:smooth}
-  .row{display:flex;gap:10px;margin-bottom:14px;align-items:flex-end;animation:pop .25s ease}
-  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .row.user{flex-direction:row-reverse}
-  .row .avatar{width:32px;height:32px;font-size:11px}
-  .row .avatar::after{display:none}
-  .bubble{max-width:74%;padding:11px 15px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.03)}
-  .row.bot .bubble{border-bottom-left-radius:4px}
-  .row.user .bubble{background:var(--navy);color:#fff;border-color:var(--navy);border-bottom-right-radius:4px}
-  .bubble h4{font-size:14.5px;color:var(--navy);margin-bottom:6px}
-  .bubble ul,.bubble ol{padding-left:20px;margin:6px 0}
-  .bubble li{margin:3px 0}
-  .bubble .meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:var(--muted)}
-  .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#e8eef7;color:var(--navy-2)}
-  .tag.warn{background:#fff1e6;color:var(--red)}
-  .tag.ok{background:#e7f6ec;color:var(--green)}
-  .rate button{border:none;background:none;font-size:14px;opacity:.55;padding:0 2px}
-  .rate button:hover,.rate button.on{opacity:1}
-  .alert{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:9px 12px;font-size:13.5px;margin-top:8px}
-  .ticket{background:#f6f8fb;border:1px dashed var(--navy-2);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13.5px}
-  .ticket table{width:100%;border-collapse:collapse}
-  .ticket td{padding:3px 0;vertical-align:top}
-  .ticket td:first-child{color:var(--muted);width:44%}
-  .track{margin-top:8px;border-left:2px solid var(--gold);padding-left:14px}
-  .track div{position:relative;margin-bottom:8px;font-size:13.5px}
-  .track div::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 0 0 1px var(--gold)}
-  .track small{color:var(--muted);display:block}
-
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px 42px}
-  .chip{border:1px solid var(--navy-2);color:var(--navy-2);background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;transition:.15s}
-  .chip:hover{background:var(--navy-2);color:#fff}
-
-  .typing{display:inline-flex;gap:4px;padding:4px 2px}
-  .typing i{width:7px;height:7px;border-radius:50%;background:#9aa8bb;animation:blink 1.2s infinite}
-  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
-  @keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
-
-  .composer{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--line);background:#fff}
-  .composer input{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;outline:none;font-family:inherit}
-  .composer input:focus{border-color:var(--navy-2);box-shadow:0 0 0 3px rgba(19,75,138,.12)}
-  .send{background:var(--gold);border:none;border-radius:12px;padding:0 20px;font-weight:700;color:var(--navy);font-size:14.5px}
-  .send:hover{filter:brightness(.95)}
-  .foot{font-size:11.5px;color:var(--muted);text-align:center;padding:0 16px 10px;background:#fff}
-
-  /* ---------- Hộp danh sách câu hỏi ---------- */
-  .modal{position:fixed;inset:0;background:rgba(10,25,45,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
-  .modal.show{display:flex}
-  .modal-box{background:#fff;border-radius:var(--radius);max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:22px 24px;box-shadow:var(--shadow)}
-  .modal-box h3{color:var(--navy);margin-bottom:4px}
-  .modal-box .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
-  .faq-group{margin-bottom:14px}
-  .faq-group h5{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#b77a00;margin-bottom:6px}
-  .faq-item{display:block;width:100%;text-align:left;border:none;background:#f6f8fb;border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:14px;color:var(--ink)}
-  .faq-item:hover{background:var(--gold-soft)}
-  .faq-item b{color:var(--navy);margin-right:6px}
-
-  /* ---------- Điện thoại ---------- */
-  .menu-btn{display:none;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px}
-  @media (max-width:900px){
-    .layout{grid-template-columns:1fr;margin:0;padding:0;gap:0}
-    .brand p,.chat-head small{display:none}
-    .chat-head{padding:10px 14px}
-    .chat-head h2{font-size:14.5px}
-    .panel{border-radius:0}
-    aside.panel{position:fixed;top:0;left:0;bottom:0;width:86%;max-width:340px;z-index:40;transform:translateX(-105%);transition:transform .25s}
-    aside.panel.open{transform:none}
-    .menu-btn{display:block}
-    .badge{display:none}
-    .bubble{max-width:86%}
-    .chips{margin-left:0}
-    .head-actions .ghost:not(.human){display:none}
-    .topbar{padding:12px 14px}
-    .brand h1{font-size:15px}
-  }
-</style>
-</head>
+  html,body{height:100%;min-height:100%}
+  body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;background:var(--canvas);color:var(--ink);font-size:14px;line-height:1.55;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+  button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
+  .topbar{height:76px;flex:none;background:var(--card);border-top:4px solid var(--red);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:17px;padding:0 max(24px,calc((100vw - 1440px)/2 + 28px));z-index:5}
+  .brand-logo{width:61px;height:48px;object-fit:contain;object-position:left center;flex:none}
+  .brand{display:flex;flex-direction:column;gap:1px}.brand h1{font-size:15px;font-weight:750;letter-spacing:-.2px}.brand p{font-size:12px;color:var(--muted)}
+  .badge{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#fff7e4;border:1px solid #f1dfb0;color:#71520d;padding:7px 11px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#d59210}
+  .layout{width:min(1440px,100%);flex:1;min-height:0;margin:0 auto;padding:20px 24px 22px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}
+  .panel{background:var(--card);border:1px solid #e9edf1;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  aside.panel{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
+  .side-sec{padding:19px 18px;border-bottom:1px solid #edf0f3}.side-sec:last-child{border-bottom:0}
+  .section-kicker{font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:800;color:#8993a0;margin-bottom:9px}
+  .side-sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:#4f5c6a;margin-bottom:11px;font-weight:750}
+  .side-sec p{font-size:12.5px;color:var(--muted);line-height:1.65}.side-sec p b{color:var(--ink)}
+  .prototype-note{display:flex;gap:10px;background:#fff8e9;border:1px solid #f2e4be;border-radius:11px;padding:11px 12px;color:#755914;font-size:11px;line-height:1.5}
+  .prototype-note strong{display:block;color:#624909;margin-bottom:2px}.prototype-mark{width:22px;height:22px;display:grid;place-items:center;flex:none;border-radius:7px;background:#f6e7bf;font-size:12px}
+  .topic{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:8px 9px;margin-bottom:4px;font-size:12.5px;color:#34404d;transition:background .16s,border-color .16s,color .16s}
+  .topic:hover{background:#fff5f5;border-color:#f4dadd;color:var(--red-dark)}.topic .ic{width:29px;height:29px;border-radius:9px;background:#f5f6f8;display:grid;place-items:center;font-size:14px;flex:none}
+  .side-btn{width:100%;padding:9px 11px;border-radius:9px;border:1px solid #e1e5e9;background:#fff;color:#364250;font-weight:650;font-size:12px;margin-top:7px;transition:.16s}
+  .side-btn:hover{border-color:var(--red);color:var(--red);background:#fffafa}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#f7f8fa;border:1px solid #eef0f2;border-radius:10px;padding:10px 11px;min-width:0}.stat b{display:block;font-size:20px;line-height:1.1;color:var(--ink);font-weight:750}.stat span{font-size:10.5px;color:var(--muted)}.stat.wide{grid-column:1/-1}.stat.wide b{display:inline-block;float:right;color:var(--red)}
+  .bar{height:6px;background:#e5e8eb;border-radius:99px;margin:8px 0 5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),#ed6a67);border-radius:inherit;transition:width .35s}
+  .note{font-size:11px;color:#606b77;background:#f7f8fa;border:1px solid #eceff2;padding:11px 12px;border-radius:10px;line-height:1.6}.note b{color:#394552}
+  main.panel{min-height:0;display:flex;flex-direction:column}
+  .chat-head{min-height:72px;display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid #edf0f3;background:#fff}
+  .avatar{width:39px;height:39px;border-radius:12px;background:var(--red-soft);display:grid;place-items:center;color:var(--red);font-weight:800;font-size:13px;flex:none;position:relative}
+  .avatar::after{content:"";position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:#2b9a63;border:2px solid #fff}
+  .chat-head h2{font-size:14px;font-weight:750;letter-spacing:-.1px}.chat-head small{color:var(--muted);font-size:11.5px}
+  .head-actions{margin-left:auto;display:flex;gap:8px}.ghost{border:1px solid #e2e6ea;background:#fff;border-radius:9px;padding:8px 11px;font-size:11.5px;color:#495563;font-weight:650;transition:.16s}.ghost:hover{border-color:#c9cfd6;background:#f9fafb}.ghost.human{border-color:#f0d5d8;background:#fff8f8;color:var(--red-dark)}.ghost.human:hover{background:#fff0f1}
+  .messages{flex:1;overflow-y:auto;padding:22px clamp(16px,4vw,48px);background:#f8f9fa;scroll-behavior:smooth;scrollbar-width:thin}
+  .row{display:flex;gap:10px;margin-bottom:14px;align-items:flex-end;animation:pop .22s ease}.row.user{flex-direction:row-reverse}@keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .row .avatar{width:29px;height:29px;border-radius:9px;font-size:10px}.row .avatar::after{display:none}
+  .bubble{max-width:min(76%,680px);padding:12px 15px;border-radius:15px;background:#fff;border:1px solid #e7eaed;box-shadow:0 2px 7px rgba(24,33,45,.035);font-size:13px;line-height:1.65;color:#303b47;overflow-wrap:anywhere}
+  .row.bot .bubble{border-bottom-left-radius:5px}.row.user .bubble{background:var(--red);color:#fff;border-color:var(--red);border-bottom-right-radius:5px;box-shadow:0 3px 9px rgba(201,30,50,.12)}
+  .bubble h4{font-size:13.5px;color:#202a35;margin-bottom:5px}.row.user .bubble h4{color:#fff}.bubble ul,.bubble ol{padding-left:19px;margin:6px 0}.bubble li{margin:3px 0}.bubble .meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10.5px;color:#87919c}.row.user .bubble .meta{color:#ffe4e6}
+  .tag{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f0f2f5;color:#53606e}.tag.warn{background:#fff2e4;color:#9a5106}.tag.ok{background:#e9f6ef;color:#137345}
+  .rate button{border:0;background:none;font-size:14px;opacity:.55;padding:0 2px}.rate button:hover,.rate button.on{opacity:1}
+  .alert{background:#fff8eb;border:1px solid #f3dfb7;border-radius:9px;padding:9px 11px;font-size:12px;margin-top:8px}.ticket{background:#f8f9fb;border:1px solid #e4e8ed;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:12px}.ticket table{width:100%;border-collapse:collapse}.ticket td{padding:4px 0;vertical-align:top}.ticket td:first-child{color:var(--muted);width:44%}
+  .track{margin-top:8px;border-left:2px solid #e7c46a;padding-left:14px}.track div{position:relative;margin-bottom:8px;font-size:12px}.track div::before{content:"";position:absolute;left:-20px;top:6px;width:9px;height:9px;border-radius:50%;background:#e6b843;border:2px solid #fff;box-shadow:0 0 0 1px #e6b843}.track small{color:var(--muted);display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:1px 0 14px 39px}.chip{border:1px solid #e4e7eb;color:#485563;background:#fff;border-radius:999px;padding:6px 11px;font-size:11.5px;transition:.16s}.chip:hover{border-color:#e6aeb4;background:#fff7f7;color:var(--red-dark)}
+  .typing{display:inline-flex;gap:4px;padding:4px 2px}.typing i{width:6px;height:6px;border-radius:50%;background:#9aa5b1;animation:blink 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+  .composer{display:flex;gap:9px;padding:13px 16px 10px;border-top:1px solid #edf0f3;background:#fff}.composer input{flex:1;min-width:0;border:1px solid #e0e4e8;border-radius:11px;padding:11px 13px;font-size:13px;outline:none;font-family:inherit;background:#fbfcfd}.composer input:focus{border-color:#d66c77;box-shadow:var(--focus);background:#fff}.send{background:var(--red);border:0;border-radius:10px;padding:0 17px;font-weight:700;color:#fff;font-size:12px;transition:.16s}.send:hover{background:var(--red-dark)}.foot{font-size:10.5px;color:#818b96;text-align:center;padding:0 14px 10px;background:#fff}
+  .modal{position:fixed;inset:0;background:rgba(20,29,39,.48);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;backdrop-filter:blur(3px)}.modal.show{display:flex}.modal-box{background:#fff;border:1px solid #eaedf0;border-radius:17px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(20,29,39,.18)}.modal-box h3{color:var(--ink);font-size:17px;margin-bottom:3px}.modal-box .sub{color:var(--muted);font-size:12px;margin-bottom:14px}.faq-group{margin-bottom:14px}.faq-group h5{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--red);margin-bottom:7px}.faq-item{display:block;width:100%;text-align:left;border:1px solid transparent;background:#f7f8fa;border-radius:8px;padding:8px 11px;margin-bottom:5px;font-size:12px;color:#35404b}.faq-item:hover{background:#fff4f4;border-color:#f1dade}.faq-item b{color:var(--red);margin-right:7px}
+  .menu-btn{display:none;background:#fff;border:1px solid #e2e6ea;color:#37424e;border-radius:8px;padding:6px 9px;font-size:14px}.sidebar-overlay{display:none}
+  @media(max-width:900px){.layout{grid-template-columns:1fr;padding:12px;gap:0}.brand p{display:none}.topbar{height:68px;padding:0 16px}.topbar .brand-logo{width:52px;height:43px}.panel{border-radius:13px}aside.panel{position:fixed;top:0;left:0;bottom:0;width:min(330px,86vw);border-radius:0 16px 16px 0;z-index:41;transform:translateX(-105%);transition:transform .23s ease;box-shadow:12px 0 40px rgba(20,29,39,.16)}aside.panel.open{transform:none}.menu-btn{display:block}.sidebar-overlay.show{display:block;position:fixed;inset:0;background:rgba(20,29,39,.38);z-index:40}.chat-head{padding:11px 13px;min-height:64px}.chat-head h2{font-size:13px}.chat-head small{font-size:10.5px}.head-actions .ghost:not(.human){display:none}.ghost{padding:7px 9px;font-size:10.5px}.messages{padding:18px 14px}.bubble{max-width:86%}.chips{margin-left:0}}
+  @media(max-width:520px){.topbar{gap:10px;padding:0 12px}.brand-logo{width:43px!important;height:39px!important}.brand h1{font-size:12px;line-height:1.3}.badge{font-size:9px;padding:6px 8px;gap:5px}.layout{padding:8px;height:auto}.chat-head .avatar{width:34px;height:34px}.chat-head h2{max-width:160px}.chat-head small{display:none}.head-actions{gap:5px}.ghost.human{max-width:108px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.composer{padding:10px}.composer input{font-size:12px;padding:10px}.send{padding:0 13px}.foot{font-size:9px}.modal-box{padding:18px}}
+  @media(max-width:380px){.badge{display:none}.brand h1{font-size:11px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style></head>
 <body>
-
 <header class="topbar">
-  <button class="menu-btn" id="menuBtn" aria-label="Mở menu">☰</button>
-  <div class="brand-icon" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#0b3566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-  </div>
-  <div class="brand">
-    <h1>Trợ lý ảo Chăm sóc khách hàng - Bưu điện tỉnh Thái Nguyên</h1>
-    <p>Mô hình ứng dụng AI trong quản trị quan hệ khách hàng (CRM)</p>
-  </div>
+  <button class="menu-btn" id="menuBtn" aria-label="Mở danh mục chức năng" aria-controls="sidebar">☰</button>
+  <img class="brand-logo" src="assets/vietnam-post-logo.png" alt="Logo Tổng công ty Bưu điện Việt Nam">
+  <div class="brand"><h1>Trợ lý chăm sóc khách hàng</h1><p>Bưu điện tỉnh Thái Nguyên · Mô hình nghiên cứu AI trong CRM</p></div>
   <span class="badge">Phiên bản thử nghiệm · 2026</span>
 </header>
-
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="layout">
-  <!-- ===== Cột trái ===== -->
   <aside class="panel" id="sidebar">
     <div class="side-sec">
-      <h3>Giới thiệu</h3>
-      <p>Chatbot hỗ trợ khách hàng 24/7, trả lời <b>15 câu hỏi thường gặp</b> theo kho tri thức đã duyệt; tự động phân loại phản ánh và chuyển sang nhân viên khi cần.</p>
+      <div class="section-kicker">Trợ lý số · Bản thử nghiệm</div>
+      <p>Minh họa quy trình hỗ trợ khách hàng và quản trị quan hệ khách hàng tại Bưu điện tỉnh Thái Nguyên.</p>
+      <div class="prototype-note" style="margin-top:13px"><span class="prototype-mark">i</span><div><strong>Dữ liệu mô phỏng</strong>Tra cứu, phiếu phản ánh và thống kê không gửi tới hệ thống nghiệp vụ.</div></div>
     </div>
     <div class="side-sec">
-      <h3>5 nhóm chức năng</h3>
-      <button class="topic" data-q="tra cứu"><span class="ic">🔍</span>Tra cứu</button>
+      <h3>Chức năng hỗ trợ</h3>
+      <button class="topic" data-q="tra cứu"><span class="ic">🔍</span>Tra cứu bưu gửi</button>
       <button class="topic" data-q="hướng dẫn"><span class="ic">📦</span>Hướng dẫn dịch vụ</button>
       <button class="topic" data-q="tiếp nhận yêu cầu"><span class="ic">📝</span>Tiếp nhận yêu cầu</button>
-      <button class="topic" data-q="khiếu nại"><span class="ic">📣</span>Tiếp nhận phản ánh</button>
+      <button class="topic" data-q="khiếu nại"><span class="ic">📣</span>Phản ánh & khiếu nại</button>
       <button class="topic" data-q="chăm sóc"><span class="ic">🤝</span>Chăm sóc chủ động</button>
-      <button class="side-btn" id="openFaq">Xem danh sách 15 câu hỏi</button>
+      <button class="side-btn" id="openFaq">Xem kho 15 câu hỏi thường gặp</button>
     </div>
     <div class="side-sec">
-      <h3>Chỉ số phiên làm việc</h3>
+      <h3>Thống kê phiên hiện tại</h3>
       <div class="stats">
         <div class="stat"><b id="sQ">0</b><span>Câu hỏi đã nhận</span></div>
-        <div class="stat"><b id="sAuto">0</b><span>Chatbot tự xử lý</span></div>
-        <div class="stat"><b id="sHuman">0</b><span>Chuyển nhân viên</span></div>
-        <div class="stat"><b id="sTicket">0</b><span>Phiếu phản ánh</span></div>
-        <div class="stat wide"><span>Tỷ lệ yêu cầu xử lý tự động</span><b id="sRate">0%</b>
-          <div class="bar"><i id="sBar"></i></div>
-          <span>Mục tiêu đề tài: 35% (2028) · 50% (2030)</span></div>
+        <div class="stat"><b id="sAuto">0</b><span>Tự xử lý (mô phỏng)</span></div>
+        <div class="stat"><b id="sHuman">0</b><span>Chuyển nhân viên*</span></div>
+        <div class="stat"><b id="sTicket">0</b><span>Phiếu demo</span></div>
+        <div class="stat wide"><span>Tỷ lệ phản hồi theo kịch bản</span><b id="sRate">0%</b><div class="bar"><i id="sBar"></i></div><span>Mục tiêu nghiên cứu: 35% (2028) · 50% (2030)</span></div>
       </div>
-      <button class="side-btn" id="exportBtn">Tải nhật ký hội thoại (.txt)</button>
+      <button class="side-btn" id="exportBtn">Tải nhật ký phiên (.txt)</button>
+      <p style="font-size:10px;margin-top:8px">*Chỉ hiển thị bàn giao mô phỏng trên giao diện.</p>
     </div>
-    <div class="side-sec">
-      <div class="note">Chatbot không tự quyết định bồi thường, miễn giảm và <b>không bao giờ hỏi mật khẩu, mã OTP</b>. Thông tin trong bản thử nghiệm mang tính tham khảo; khi triển khai chính thức, đơn vị cập nhật theo quy định hiện hành của Tổng công ty Bưu điện Việt Nam.</div>
-    </div>
+    <div class="side-sec"><div class="note">Nguyên mẫu phục vụ nghiên cứu khoa học, chưa tích hợp API/backend hoặc dữ liệu thật. Không nhập mật khẩu, OTP hay thông tin nhạy cảm. Thông tin nghiệp vụ cần được đơn vị xác nhận trước khi sử dụng chính thức.</div></div>
   </aside>
-
-  <!-- ===== Khung chat ===== -->
   <main class="panel">
     <div class="chat-head">
       <div class="avatar">AI</div>
-      <div>
-        <h2>Trợ lý ảo Bưu điện Thái Nguyên</h2>
-        <small>Đang trực tuyến · Trả lời tự động 24/7</small>
-      </div>
-      <div class="head-actions">
-        <button class="ghost" id="resetBtn">↺ Làm mới</button>
-        <button class="ghost human" id="humanBtn">👤 Gặp nhân viên</button>
-      </div>
+      <div><h2>Trợ lý ảo Bưu điện Thái Nguyên</h2><small>Hỏi đáp theo bộ FAQ thử nghiệm · Phản hồi được mô phỏng</small></div>
+      <div class="head-actions"><button class="ghost" id="resetBtn">↺ Làm mới</button><button class="ghost human" id="humanBtn">👤 Gặp nhân viên</button></div>
     </div>
-    <div class="messages" id="messages"></div>
+    <div class="messages" id="messages" aria-live="polite" aria-label="Lịch sử hội thoại"></div>
     <form class="composer" id="composer" autocomplete="off">
-      <input id="input" placeholder="Nhập câu hỏi, ví dụ: Hàng nào bị cấm gửi?" maxlength="400">
-      <button class="send" type="submit">Gửi ➤</button>
+      <input id="input" aria-label="Nhập câu hỏi" placeholder="Nhập câu hỏi, ví dụ: Hàng nào bị cấm gửi?" maxlength="400">
+      <button class="send" type="submit">Gửi&nbsp; ➤</button>
     </form>
-    <div class="foot">Bạn đang trao đổi với hệ thống AI. Có thể chuyển sang nhân viên bất cứ lúc nào.</div>
+    <div class="foot">Prototype NCKH · Câu trả lời lấy từ FAQ mẫu, không phải hệ thống AI/API trực tiếp.</div>
   </main>
 </div>
-
-<!-- Danh sách câu hỏi -->
-<div class="modal" id="faqModal">
-  <div class="modal-box">
-    <h3>Kho tri thức - 15 câu hỏi thường gặp</h3>
-    <p class="sub">Bấm vào câu hỏi để gửi cho trợ lý ảo.</p>
-    <div id="faqList"></div>
-    <button class="side-btn" id="closeFaq">Đóng</button>
-  </div>
+<div class="modal" id="faqModal" role="dialog" aria-modal="true" aria-labelledby="faqTitle">
+  <div class="modal-box"><h3 id="faqTitle">Kho tri thức · 15 câu hỏi thường gặp</h3><p class="sub">Chọn câu hỏi để xem phản hồi mô phỏng của trợ lý.</p><div id="faqList"></div><button class="side-btn" id="closeFaq">Đóng</button></div>
 </div>
-
 <script>
 /* =====================================================================
    CẤU HÌNH ĐƠN VỊ - có thể sửa trực tiếp các thông tin dưới đây
@@ -239,7 +135,7 @@ const FAQ = [
    <ol><li><b>Nhập mã bưu gửi ngay tại đây</b> (mã in trên biên nhận, ví dụ <i>EB123456789VN</i>).</li>
    <li>Trên ứng dụng <b>My Vietnam Post</b> hoặc website của Bưu điện Việt Nam.</li>
    <li>Gọi tổng đài <b>${DON_VI.hotline}</b> và cung cấp mã bưu gửi.</li></ol>
-   Nếu bưu gửi <b>bị tạm dừng</b> hoặc <b>không có thông tin hành trình</b>, trợ lý ảo sẽ chuyển yêu cầu sang nhân viên để kiểm tra.`,
+   Nếu bưu gửi <b>bị tạm dừng</b> hoặc <b>không có thông tin hành trình</b>, khách hàng cần liên hệ tổng đài/nhân viên để được kiểm tra; prototype này không tạo yêu cầu thực tế.`,
    chips:["Thời gian toàn trình bao lâu?","Gặp nhân viên"] },
 
  { id:2, nhom:"Tra cứu", q:"Thời gian toàn trình dự kiến là bao lâu?",
@@ -305,11 +201,11 @@ const FAQ = [
  { id:8, nhom:"Tiếp nhận yêu cầu", q:"Tôi muốn hẹn bưu tá đến thu gom hàng tại nhà?",
    kw:["thu gom","lay hang","den lay","tan noi","tai nha","hen","goi buu ta","pick up","pickup","lay tai"],
    a:`<h4>Hẹn thu gom hàng tại nhà</h4>
-   Trợ lý ảo đã ghi nhận yêu cầu. Để hoàn tất, Quý khách vui lòng cung cấp:
+   Trong bản mô phỏng, trợ lý sẽ thu thập các thông tin sau để minh họa quy trình:
    <ol><li>Địa chỉ thu gom (đến xã/phường) và số điện thoại liên hệ.</li>
    <li>Loại hàng, số kiện, khối lượng ước tính.</li>
    <li>Khung giờ thuận tiện (sáng / chiều).</li></ol>
-   Bưu tá phụ trách tuyến sẽ gọi xác nhận trước khi đến. Quý khách cũng có thể tự tạo yêu cầu thu gom trên ứng dụng <b>My Vietnam Post</b>.`,
+   Trong quy trình thực tế, bưu tá phụ trách tuyến sẽ gọi xác nhận trước khi đến. Quý khách cũng có thể tự tạo yêu cầu thu gom trên ứng dụng <b>My Vietnam Post</b>.`,
    chips:["Cách đóng gói hàng","Cước phí gửi hàng"] },
 
  { id:9, nhom:"Tiếp nhận yêu cầu", q:"Làm sao để đổi địa chỉ, số điện thoại người nhận hoặc yêu cầu phát lại?",
@@ -333,7 +229,7 @@ const FAQ = [
  { id:11, nhom:"Tiếp nhận phản ánh", q:"Tôi muốn gửi khiếu nại / phản ánh về dịch vụ?",
    kw:["khieu nai","phan anh","gop y","cham tre","giao cham","tre hen","thai do","nhan vien","buu ta","khong hai long","phan nan","to cao"],
    a:`<h4>Tiếp nhận phản ánh, khiếu nại</h4>
-   Trợ lý ảo sẽ ghi nhận phản ánh ban đầu, <b>tự động phân loại</b> và chuyển đúng bộ phận xử lý. Quý khách vui lòng chuẩn bị:
+   Prototype minh họa việc ghi nhận phản ánh ban đầu, <b>phân nhóm theo từ khóa</b> và gợi ý bộ phận xử lý; chưa gửi yêu cầu đi thực tế. Quý khách vui lòng chuẩn bị:
    <ul><li>Mã bưu gửi (nếu có).</li><li>Nội dung phản ánh, thời gian xảy ra.</li><li>Hình ảnh, chứng từ liên quan (nếu có).</li></ul>
    Thời gian giải quyết thực hiện theo quy định của Tổng công ty; đơn vị đặt mục tiêu rút ngắn thời gian xử lý bình quân xuống <b>24 giờ</b>.`,
    chips:["Bắt đầu tạo phiếu phản ánh","Gặp nhân viên"] },
@@ -467,13 +363,13 @@ function ticketId(prefix){ return prefix + "-" + new Date().toISOString().slice(
 async function handover(reason){
   S.human++; S.miss = 0; updateStats();
   const id = ticketId("YC");
-  await addBot(`<h4>Đã chuyển yêu cầu sang nhân viên</h4>
+  await addBot(`<h4>Mô phỏng bàn giao yêu cầu</h4>
     Lý do chuyển: <b>${reason}</b>.
     <div class="ticket"><table>
       <tr><td>Mã yêu cầu</td><td><b>${id}</b></td></tr>
       <tr><td>Bộ phận tiếp nhận</td><td>Nhóm trực CSKH - Trung tâm Kinh doanh</td></tr>
       <tr><td>Cam kết phản hồi</td><td>Trong ${DON_VI.camKetPhanHoi}</td></tr>
-      <tr><td>Nội dung kèm theo</td><td>Toàn bộ hội thoại (${S.log.length} dòng) - Quý khách không cần trình bày lại</td></tr>
+      <tr><td>Trạng thái</td><td>Chỉ hiển thị mô phỏng; chưa gửi hội thoại đến nhân viên</td></tr>
     </table></div>
     Nếu cần gấp, Quý khách vui lòng gọi <b>${DON_VI.hotline}</b>.`, {tag:"Chuyển nhân viên", tagCls:"warn"});
 }
@@ -512,16 +408,16 @@ async function continueComplaint(text){
     S.ticket++; updateStats();
     const id = ticketId("PA");
     const needHuman = g.name.startsWith("Mất") || g.name.startsWith("Tài chính");
-    await addBot(`<h4>Đã ghi nhận phản ánh</h4>
+    await addBot(`<h4>Phiếu phản ánh mô phỏng đã tạo</h4>
       <div class="ticket"><table>
         <tr><td>Mã phiếu</td><td><b>${id}</b></td></tr>
         <tr><td>Mã bưu gửi</td><td>${escapeHtml(f.data.code)}</td></tr>
-        <tr><td>Phân loại (AI)</td><td><b>${g.name}</b></td></tr>
+        <tr><td>Phân loại (từ khóa)</td><td><b>${g.name}</b></td></tr>
         <tr><td>Mức ưu tiên</td><td>${prio}</td></tr>
         <tr><td>Chuyển tới</td><td>${g.unit}</td></tr>
         <tr><td>Thời hạn phản hồi</td><td>${prio==="Cao" ? "Trong 24 giờ" : "Theo quy định của Tổng công ty"}</td></tr>
       </table></div>
-      ${needHuman ? "Nội dung thuộc nhóm cần <b>nhân viên có thẩm quyền</b> xác minh; nhân viên sẽ liên hệ Quý khách." : "Bộ phận xử lý sẽ thông báo kết quả qua số điện thoại/Zalo của Quý khách."}
+      ${needHuman ? "Nội dung thuộc nhóm cần <b>nhân viên có thẩm quyền</b> xác minh; nhân viên sẽ liên hệ Quý khách." : "Bản thử nghiệm chỉ hiển thị bộ phận đề xuất; yêu cầu chưa được chuyển đi thực tế."}
       Sau khi giải quyết, Quý khách sẽ nhận một câu hỏi ngắn về mức độ hài lòng.`, {tag:"Phiếu phản ánh", tagCls:"ok", chips:["Tra cứu hành trình","Câu hỏi khác"]});
     if(needHuman){ S.human++; updateStats(); }
   }
@@ -610,7 +506,7 @@ async function send(text){
 async function welcome(){
   box.innerHTML=""; S.log.push(`=== Phiên mới: ${new Date().toLocaleString("vi-VN")} ===`);
   await addBot(`<h4>Xin chào Quý khách! 👋</h4>
-    Tôi là <b>Trợ lý ảo</b> của ${DON_VI.ten}. Quý khách đang trao đổi với <b>hệ thống AI</b> và có thể chuyển sang nhân viên bất cứ lúc nào.<br>
+    Tôi là <b>trợ lý ảo mô phỏng</b> của ${DON_VI.ten}. Tôi trả lời theo kho câu hỏi mẫu; bản thử nghiệm chưa kết nối hệ thống AI hay nhân viên trực.<br>
     Tôi có thể hỗ trợ: tra cứu bưu gửi, cước phí, hướng dẫn gửi hàng, tiếp nhận yêu cầu và phản ánh.`, {delay:300});
   await addBot(`🔒 Lưu ý: Bưu điện <b>không bao giờ</b> yêu cầu Quý khách cung cấp mật khẩu hay mã OTP.`,
     {delay:400, chips:["Tra cứu hành trình","Thời gian toàn trình bao lâu?","Hàng nào bị cấm gửi?","Hẹn thu gom tại nhà","Gửi phản ánh"]});
@@ -631,8 +527,8 @@ $("resetBtn").onclick = ()=>{ Object.assign(S,{q:0,auto:0,human:0,ticket:0,miss:
 $("openFaq").onclick = ()=>{ openFaq(); $("sidebar").classList.remove("open"); };
 $("closeFaq").onclick = closeFaq;
 $("faqModal").onclick = e=>{ if(e.target.id==="faqModal") closeFaq(); };
-$("menuBtn").onclick = ()=>$("sidebar").classList.toggle("open");
-document.querySelectorAll(".topic").forEach(b=>b.onclick=()=>{ $("sidebar").classList.remove("open"); send(b.dataset.q); });
+$("menuBtn").onclick = () => { const open = $("sidebar").classList.toggle("open"); $("sidebarOverlay").classList.toggle("show", open); }; $("sidebarOverlay").onclick = () => { $("sidebar").classList.remove("open"); $("sidebarOverlay").classList.remove("show"); };
+document.querySelectorAll(".topic").forEach(b=>b.onclick=()=>{ $("sidebar").classList.remove("open"); $("sidebarOverlay").classList.remove("show"); send(b.dataset.q); });
 $("exportBtn").onclick = ()=>{
   const head = `NHẬT KÝ HỘI THOẠI - TRỢ LÝ ẢO ${DON_VI.ten.toUpperCase()}\nSố câu hỏi: ${S.q} | Tự xử lý: ${S.auto} | Chuyển nhân viên: ${S.human} | Phiếu phản ánh: ${S.ticket}\n\n`;
   const blob = new Blob(["﻿"+head+S.log.join("\n")],{type:"text/plain;charset=utf-8"});
