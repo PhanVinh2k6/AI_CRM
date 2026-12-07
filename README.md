@@ -1,7 +1,7 @@
 # Trợ lý ảo CSKH – Bưu điện tỉnh Thái Nguyên
 
 > **Mô hình thử nghiệm phục vụ nghiên cứu khoa học (NCKH), không có mục đích thương mại.** Đây là prototype giao diện và quy trình; không đại diện cho hệ thống chính thức của Vietnam Post.
-
+[![Xem Trang Web](https://shields.io)](https://vercel.app)
 ## Giới thiệu
 
 Sản phẩm thử nghiệm thuộc đề tài NCKH sinh viên năm 2026: **“Ứng dụng Trí tuệ nhân tạo (AI) vào hoạt động quản trị quan hệ khách hàng (CRM) tại Bưu điện tỉnh Thái Nguyên – Vietnam Post”**. Prototype minh họa cách chatbot có thể hỗ trợ hỏi đáp, tiếp nhận phản ánh và bàn giao yêu cầu trong một quy trình CRM.
@@ -21,23 +21,9 @@ Phiên bản này **chưa tích hợp API, backend, cơ sở dữ liệu, mô h�
 
 Không nhập dữ liệu cá nhân, mã vận đơn thật, mật khẩu hoặc OTP. Nội dung nghiệp vụ chỉ mang tính tham khảo và cần được đơn vị có thẩm quyền kiểm chứng trước mọi triển khai thực tế. Mục tiêu KPI hiển thị là mục tiêu nghiên cứu, không phải kết quả vận hành.
 
-## Công nghệ và cách chạy
+## Công nghệ
 
 Ứng dụng sử dụng HTML5, CSS3 và JavaScript thuần trong một trang HTML, không yêu cầu cài thư viện hay máy chủ API.
-
-1. Tải hoặc clone repository.
-2. Giữ nguyên thư mục `assets/` cạnh tệp HTML để logo hiển thị.
-3. Mở `Quỳnh Anh-Chatbot-CRM-BuuDien-ThaiNguyen.html` bằng trình duyệt hiện đại. Có thể chạy qua static hosting như Vercel/GitHub Pages; không cần cấu hình biến môi trường.
-
-## Cấu trúc chính
-
-```text
-.
-├── Quỳnh Anh-Chatbot-CRM-BuuDien-ThaiNguyen.html
-├── README.md
-└── assets/
-    └── vietnam-post-logo.png
-```
 
 ## Nhóm thực hiện
 
